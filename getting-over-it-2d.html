@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Over It: Code &amp; Circuits</title>
+<style>
+html,body{margin:0;height:100%;background:#e6ebee;overflow:hidden;font-family:"Dosis","Trebuchet MS","Segoe UI",sans-serif}
+#stage{position:absolute;inset:0;margin:auto;width:min(100vw,calc((100vh - 24px)*4/3));aspect-ratio:4/3;max-height:calc(100vh - 24px)}
+canvas{width:100%;height:100%;display:block;background:#fff;border-radius:6px;touch-action:none}
+#play canvas{cursor:none}
+#menu{position:absolute;left:47%;top:29%;color:#575e66;display:none}
+#menu.on{display:block}
+#menu h1{font-size:5.6vmin;margin:0;line-height:1;white-space:nowrap}
+#menu p{margin:.4em 0 3.2vmin;font-size:2vmin}
+#menu button{display:block;border:0;background:none;font:600 2.6vmin inherit;font-family:inherit;color:#575e66;padding:.35em .2em;cursor:pointer;text-align:left}
+#menu button.big{font-size:4.2vmin;color:#ee9a3a}
+#menu button:hover,#menu button:focus-visible{color:#0ea893;outline:none;text-decoration:underline}
+#menu small{display:block;margin-top:2.4vmin;font-size:1.6vmin;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas>
+<div id="menu" class="on"><h1>Getting Over It</h1><p>Code &amp; Circuits edition</p>
+<button class="big" id="bCont">Continue</button><button class="big" id="bNew">New Game</button><button id="bSfx"></button><button id="bCom"></button>
+<small>Move the mouse to swing the hammer. Esc for this menu.<br>Based on Griffpatch's Scratch edition of Bennett Foddy's game.</small></div></div>
+<script>
+/* GETTING OVER IT: CODE & CIRCUITS - physics and mountain. No drawing here, so tests can run it.
+   y goes DOWN, so climbing means y gets smaller. Shapes are rectangles (centre, size, angle) or circles. */
+var PHY = { G: 620, REACH: 100, MIN: 14, HEAD: 5, POT: 13, CHEST: 9, SPEED: 760, FORCE: 4300, MU: 2.6 };
+var HUB = -13;                 // the hands sit this far above the pot centre
+var GOAL = { x: 2290, y: -2150 };
+var SHAPES = [], START = { x: 20, y: -30 };
+
+function box(k, x, y, w, h, a, o) { a = (a || 0) * Math.PI / 180; var s = Object.assign({ k: k, x: x, y: y, w: w, h: h, a: a, c: Math.cos(a), s: Math.sin(a), rad: Math.hypot(w, h) / 2 }, o || {}); SHAPES.push(s); return s; }
+function code(t, x, y, w, a, o) { return box('code', x, y, w, 34, a, Object.assign({ t: t }, o || {})); }
+function disc(k, x, y, r, o) { SHAPES.push(Object.assign({ k: k, x: x, y: y, r: r, rad: r, round: true, a: 0 }, o || {})); }
+
+/* ===== PART 1: a mountain of code ===== */
+(function () {
+  // solid ground, mostly under the sea
+  code('// here be dragons', -190, -60, 300, -90); code('import { patience } from "nowhere";', -40, 42, 300, 0);
+  code('function start() {', 50, 22, 200, -8); code('  let hammer = grip();', 215, 16, 200, -11);
+  code('while (true)', 325, -5, 120, -90, { h: 42 });
+  code('a + b', 396, 0, 92, -9, { pill: 1 }); code('playSound("beep").until(done);', 520, -2, 262, -11);
+  code('// TODO: fix this', 660, 28, 170, 0);
+  // the famous bracket: if / else with ledges sticking out
+  code('if (stuck) {', 755, -4, 170, 0); code('} else {', 768, -86, 120, 0); code('} // endif', 758, -170, 145, 0); box('spine', 833, -87, 22, 200, 0);
+  code('return;', 905, 20, 130, 0);
+  code('hammer.pointAt(mouse);', 985, -4, 220, 8);
+  // the pile
+  code('x > 50', 1088, -46, 110, -10, { pill: 1 }); code('y < 50', 1128, -118, 120, -7, { pill: 1 }); code('broadcast("climb!");', 1190, -185, 190, -14);
+  code('const undo = null;', 1210, 20, 260, 0); code('stopAllSounds();', 1205, -30, 170, -6); code('catch (gravity) {}', 1215, -88, 160, -4); code('size *= 100;', 1235, -138, 150, -10);
+  code('sprite.onclick = up;', 1310, -238, 170, 5); code('throw new Fit();', 1335, -190, 130, 90); code('// it gets worse', 1330, -60, 190, 90);
+  // ground to the far right
+  code('/* you are below sea level. well done. */', 1700, 60, 900, 0); code('}', 2470, -900, 2100, 90);
+})();
+/* ===== PART 2: a mountain of electronics ===== */
+(function () {
+  box('pcb', 1885, -225, 1130, 40, -9);                       // motherboard: catches you and slides you back
+  box('battery', 1402, -215, 76, 74, 0); box('jumper', 1408, -318, 70, 10, 6);
+  box('chip', 1492, -345, 128, 38, 0, { t: 'NE555' });
+  box('resistor', 1590, -418, 118, 26, -20); disc('ceramic', 1688, -480, 36, { t: '104' });
+  box('breadboard', 1800, -528, 160, 42, 0); box('led', 1840, -574, 30, 50, 0, { c1: '#ff4b4b' });
+  box('sink', 1945, -640, 64, 250, 0); box('fin', 1902, -628, 30, 10, 0); box('fin', 1900, -700, 34, 10, 0);
+  disc('coil', 2048, -800, 44); box('fet', 2140, -872, 66, 54, 8, { t: 'IRFZ44' });
+  box('pcbs', 2010, -968, 190, 18, -5); box('elco', 1888, -1004, 46, 72, 0, { t: '470uF' }); box('elco', 1836, -1046, 46, 96, 0, { t: '1000uF' });
+  disc('coin', 1742, -1150, 42, { t: 'CR2032' }); box('chip', 1625, -1212, 130, 38, 7, { t: 'ATmega328' });
+  disc('knob', 1512, -1290, 38); box('resistor', 1618, -1400, 118, 26, -20); box('resistor', 1728, -1462, 118, 26, -14, { alt: 1 });
+  // the relay: a second bracket, meaner than the first
+  box('spine2', 1868, -1590, 24, 230, 0); box('arm', 1820, -1490, 90, 18, 0); box('arm', 1812, -1580, 74, 14, 0); box('arm', 1806, -1674, 100, 18, 0);
+  disc('speaker', 1965, -1738, 48); box('seg', 2088, -1808, 100, 62, 0);
+  box('rod', 2196, -1886, 84, 11, 0); box('rod', 2262, -1964, 84, 11, 0); box('rod', 2190, -2046, 84, 11, 0); box('goal', 2290, -2110, 120, 26, 0);
+})();
+var GRID = {};
+SHAPES.forEach(function (s, i) { s.id = i; for (var x = Math.floor((s.x - s.rad - 20) / 80); x <= Math.floor((s.x + s.rad + 20) / 80); x++) for (var y = Math.floor((s.y - s.rad - 20) / 80); y <= Math.floor((s.y + s.rad + 20) / 80); y++) (GRID[x + ',' + y] = GRID[x + ',' + y] || []).push(s); });
+
+var hit = { d: 0, x: 0, y: 0, s: null };
+function deepest(px, py, r) {       // deepest overlap of a circle with the mountain
+  var list = GRID[Math.floor(px / 80) + ',' + Math.floor(py / 80)]; hit.d = 0; hit.s = null; if (!list) return hit;
+  for (var i = 0; i < list.length; i++) { var s = list[i], dx = px - s.x, dy = py - s.y, d, nx, ny;
+    if (s.round) { d = Math.hypot(dx, dy) || .001; nx = dx / d; ny = dy / d; d = s.r + r - d; }
+    else { var lx = dx * s.c + dy * s.s, ly = -dx * s.s + dy * s.c, qx = Math.abs(lx) - s.w / 2, qy = Math.abs(ly) - s.h / 2, sx = lx < 0 ? -1 : 1, sy = ly < 0 ? -1 : 1, ax, ay, m;
+      if (qx > r || qy > r) continue;
+      if (qx > 0 && qy > 0) { m = Math.hypot(qx, qy); if (m >= r) continue; ax = sx * qx / m; ay = sy * qy / m; d = r - m; } else if (qx > qy) { ax = sx; ay = 0; d = r - qx; } else { ax = 0; ay = sy; d = r - qy; }
+      nx = ax * s.c - ay * s.s; ny = ax * s.s + ay * s.c; }
+    if (d > hit.d) { hit.d = d; hit.x = nx; hit.y = ny; hit.s = s; } }
+  return hit;
+}
+
+function Climber(o) { o = o || START; this.x = o.x; this.y = o.y; this.vx = 0; this.vy = 0; this.hx = 40; this.hy = -30; this.grip = null; this.ev = []; this.t = 0; }
+Climber.prototype.step = function (tx, ty) {      // one 60th of a second. tx,ty = mouse relative to the hands
+  var h = 1 / 240, l = Math.hypot(tx, ty) || 1, k = l > PHY.REACH ? PHY.REACH / l : l < PHY.MIN ? PHY.MIN / l : 1; tx *= k; ty *= k; this.t += 1 / 60;
+  var had = this.grip, imp = 0; this.grip = null;
+  for (var n = 0; n < 4; n++) {
+    var ox = this.x + this.hx, oy = this.y + HUB + this.hy, c, m, i;     // where the hammer head was
+    this.vy += PHY.G * h; this.vx *= 1 - .12 * h; this.vy *= 1 - .12 * h; this.x += this.vx * h; this.y += this.vy * h;
+    var dx = tx - this.hx, dy = ty - this.hy, d = Math.hypot(dx, dy), go = Math.min(d * 16, PHY.SPEED) * h; if (d > .01) { this.hx += dx / d * go; this.hy += dy / d * go; }
+    m = Math.hypot(this.hx, this.hy); if (m > PHY.REACH) { this.hx *= PHY.REACH / m; this.hy *= PHY.REACH / m; }
+    // head against the mountain: push the head out, hold it by friction, and pass the push on to the body
+    var cx = 0, cy = 0, X = this.x + this.hx, Y = this.y + HUB + this.hy, sum = 0;
+    for (i = 0; i < 3; i++) { c = deepest(X + cx, Y + cy, PHY.HEAD); if (!c.s) break; this.grip = c.s; cx += c.x * c.d; cy += c.y * c.d; sum += c.d;
+      var tX = -c.y, tY = c.x, tv = (X + cx - ox) * tX + (Y + cy - oy) * tY, f = Math.max(-PHY.MU * sum, Math.min(PHY.MU * sum, tv)); cx -= tX * f; cy -= tY * f; }
+    if (sum) { m = Math.hypot(cx, cy); var cap = PHY.FORCE * h * h, q = m > cap ? cap / m : 1, bx = cx * q, by = cy * q;
+      this.x += bx; this.y += by; this.vx += bx / h; this.vy += by / h; this.hx += cx - bx; this.hy += cy - by;
+      m = Math.hypot(this.hx, this.hy); if (m > PHY.REACH) { this.hx *= PHY.REACH / m; this.hy *= PHY.REACH / m; } }
+    // pot and chest against the mountain
+    for (i = 0; i < 2; i++) { c = deepest(this.x, this.y - i * 17, i ? PHY.CHEST : PHY.POT); if (!c.s) continue; this.x += c.x * c.d; this.y += c.y * c.d; var vn = this.vx * c.x + this.vy * c.y;
+      if (vn < 0) { imp = Math.max(imp, -vn); this.vx -= vn * c.x * 1.08; this.vy -= vn * c.y * 1.08; var tx2 = -c.y, ty2 = c.x, vt = this.vx * tx2 + this.vy * ty2, fr = Math.max(vn * .7, Math.min(-vn * .7, vt)); this.vx -= tx2 * fr; this.vy -= ty2 * fr; } }
+    m = Math.hypot(this.vx, this.vy); if (m > 900) { this.vx *= 900 / m; this.vy *= 900 / m; }
+  }
+  if (this.grip && !had) this.ev.push('clank'); if (imp > 130) this.ev.push('thud');
+  if (this.y > 140 || this.x < -400) { this.x = START.x; this.y = START.y; this.vx = this.vy = 0; }
+  this.won = this.y < GOAL.y + 24 && Math.abs(this.x - GOAL.x) < 64 && Math.hypot(this.vx, this.vy) < 45;
+};
+</script>
+<script>
+var $ = function (i) { return document.getElementById(i); }, cv = $('c'), g = cv.getContext('2d'), Z = 1.2, MONO = '"Cascadia Code",Consolas,"Courier New",monospace';
+var save = { pos: null, time: 0, best: 0, sfx: true, com: true, falls: 0 }; try { Object.assign(save, JSON.parse(localStorage.getItem('goi-save') || '{}')); } catch (e) {}
+function store() { try { localStorage.setItem('goi-save', JSON.stringify(save)); } catch (e) {} }
+var P = new Climber(save.pos), mode = 'menu', time = save.time, cam = { x: P.x, y: P.y - 40 }, m = { x: 320, y: 120 }, peak = P.y, cap = '', capT = 0, tick = 0, sparks = [], wonT = 0, look = 0, startFrom = P.y;
+
+/* sound */
+var ac = null; function audio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state === 'suspended') ac.resume(); }
+function tone(f, d, type, to, v) { if (!ac || !save.sfx) return; var o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d); }
+var lastClank = 0; function clank() { if (tick - lastClank < .09) return; lastClank = tick; var f = 900 + Math.random() * 500; tone(f, .12, 'triangle', f * .7, .07); tone(f * 2.4, .05, 'square', 0, .012); }
+/* commentary: shown as captions and read out by the browser */
+var FALL = ["Segmentation fault. You were the segment.", "Undo is not available for this action.", "It works on my machine.", "That was not a bug. That was gravity, a documented feature.", "Have you tried turning yourself off and on again?", "Stack overflow. Then stack underflow.", "Every programmer has deleted a day's work. Now you have too.", "Resistance is futile, but it is measured in ohms.", "You did not lose progress. You gained experience points, which do nothing.", "The hammer is fine, by the way."],
+  STORY = [[-60, "This mountain is built from unfinished code. Please do not lean on the comments."], [-190, "An if without an else is just hope. This one has both, and you are stuck between them."], [-270, "That is the last of the software. From here on, it is hardware's fault."], [-560, "A breadboard. Things here are held together by optimism and friction."], [-770, "The heat sink. It was designed to let things go."], [-1110, "Capacitors store energy and release it suddenly. You will understand shortly."], [-1450, "Two resistors in series. Your difficulty has just been added together."], [-1690, "The relay. It clicks, it opens, it closes. It does not care."], [-1880, "Three thin wires left. Do not think about how far down it is."]], told = 0;
+function speak(s) { cap = s; capT = Math.max(4, s.length * .07); if (!save.com) { cap = ''; return; } try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(s); u.rate = .95; u.pitch = .8; u.volume = .8; speechSynthesis.speak(u); } catch (e) {} }
+
+/* menu */
+function labels() { $('bSfx').textContent = (save.sfx ? '\u25C9' : '\u25CB') + ' Sound Effects'; $('bCom').textContent = (save.com ? '\u25C9' : '\u25CB') + ' Commentary'; $('bCont').style.display = save.pos ? 'block' : 'none'; } labels();
+function setMode(k) { mode = k; $('menu').classList.toggle('on', k === 'menu'); cv.style.cursor = k === 'play' ? 'none' : 'default'; labels(); }
+function skipStory() { told = 0; while (told < STORY.length && P.y < STORY[told][0]) told++; }
+$('bNew').onclick = function () { audio(); P = new Climber(); time = 0; save.falls = 0; peak = P.y; told = 0; wonT = 0; cam.x = P.x; cam.y = P.y - 40; setMode('play'); speak("Move the mouse. The hammer does the rest. Mostly to you."); };
+$('bCont').onclick = function () { audio(); skipStory(); setMode('play'); };
+$('bSfx').onclick = function () { save.sfx = !save.sfx; labels(); store(); }; $('bCom').onclick = function () { save.com = !save.com; if (!save.com) { cap = ''; try { speechSynthesis.cancel(); } catch (e) {} } labels(); store(); };
+function pointer(e) { var r = cv.getBoundingClientRect(); m.x = (e.clientX - r.left) / r.width * 480; m.y = (e.clientY - r.top) / r.height * 360; } addEventListener('pointermove', pointer); addEventListener('pointerdown', pointer);
+addEventListener('keydown', function (e) { if (e.code === 'Escape') { persist(); setMode(mode === 'play' ? 'menu' : 'play'); } });
+function persist() { if (mode === 'play') { save.pos = P.won || wonT ? null : { x: P.x, y: P.y - 2 }; save.time = wonT ? 0 : time; store(); } } setInterval(persist, 2000); addEventListener('beforeunload', persist);
+
+/* drawing */
+function line(c, l) { g.strokeStyle = c; g.lineWidth = l; g.stroke(); }
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+var KW = /^(function|let|const|while|if|else|return|import|from|throw|new|catch|null|true)$/;
+function tokens(t, x, y, size) { g.font = '600 ' + size + 'px ' + MONO; g.textAlign = 'left'; if (/^\s*(\/\/|\/\*)/.test(t)) { g.fillStyle = '#7fae7a'; g.fillText(t, x, y); return; } (t.match(/"[^"]*"|\/\/.*|[A-Za-z_]\w*|\d+|\s+|./g) || []).forEach(function (q) { g.fillStyle = q[0] === '"' ? '#f2b27a' : q.slice(0, 2) === '//' ? '#7fae7a' : KW.test(q) ? '#ff7edb' : /^\d/.test(q) ? '#ffd866' : /^[A-Za-z_]/.test(q) ? '#8fdcff' : '#e8e6f0'; g.fillText(q, x, y); x += g.measureText(q).width; }); }
+var ACC = ['#f5c211', '#c24fc9', '#59c059', '#4c97ff', '#ffab19', '#9966ff'];
+var DRAW = {
+  code: function (s) { var w = s.w, h = s.h, ac = ACC[s.id % 6]; if (s.pill) { rr(-w / 2, -h / 2, w, h, 12); g.fillStyle = '#23432b'; g.fill(); line('#59c059', 2.5); g.font = '700 16px ' + MONO; g.textAlign = 'center'; g.fillStyle = '#d6ffd9'; g.fillText(s.t, 0, 5.5); return; }
+    rr(-w / 2, -h / 2, w, h, 5); g.fillStyle = '#25243a'; g.fill(); line(ac, 2.2); g.save(); rr(-w / 2, -h / 2, w, h, 5); g.clip(); g.fillStyle = ac; g.fillRect(-w / 2, -h / 2, 24, h); g.fillStyle = '#1b1a2c'; g.font = '700 11px ' + MONO; g.textAlign = 'center'; g.fillText(s.id + 1, -w / 2 + 12, 4); tokens(s.t, -w / 2 + 31, 5, 14); g.restore(); },
+  spine: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 5); g.fillStyle = '#ffab19'; g.fill(); line('#c77f05', 2); g.save(); g.rotate(-1.57); g.fillStyle = '#5b3800'; g.font = '700 13px ' + MONO; g.textAlign = 'center'; g.fillText('{   scope   }', 0, 5); g.restore(); },
+  pcb: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 4); g.fillStyle = '#0f7a4a'; g.fill(); line('#064a2b', 2); g.strokeStyle = '#2fae74'; g.lineWidth = 1.6; g.beginPath(); for (var x = -s.w / 2 + 14, i = 0; x < s.w / 2 - 40; x += 38, i++) { g.moveTo(x, -8 + (i % 3) * 8); g.lineTo(x + 18, -8 + (i % 3) * 8); g.lineTo(x + 28, 2 + (i % 2) * 8); } g.stroke(); g.fillStyle = '#e4c35a'; for (x = -s.w / 2 + 14, i = 0; x < s.w / 2 - 10; x += 38, i++) { g.beginPath(); g.arc(x, -8 + (i % 3) * 8, 2.6, 0, 7); g.fill(); } if (s.w > 400) { g.fillStyle = '#e9fff3'; g.font = '700 13px ' + MONO; g.textAlign = 'left'; g.fillText('MAINBOARD rev 0.9', -300, 5); g.fillText('HOT SURFACE', 180, 5); } },
+  battery: function (s) { var w = s.w, h = s.h; g.fillStyle = '#c9a13b'; g.fillRect(-w / 2, -h / 2, w, h * .3); g.fillStyle = '#23262b'; g.fillRect(-w / 2, -h / 2 + h * .3, w, h * .7); g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(-w / 2, -h / 2, w, h); g.fillStyle = '#fff'; g.font = '700 20px ' + MONO; g.textAlign = 'center'; g.fillText('9V', 0, 18); g.fillStyle = '#222'; g.fillText('+  \u2212', 0, -h / 2 + 16); },
+  jumper: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 5); g.fillStyle = '#e03b3b'; g.fill(); line('#7c1414', 1.6); g.fillStyle = '#bbb'; g.fillRect(-s.w / 2 - 2, -2, 10, 4); },
+  chip: function (s) { var w = s.w, h = s.h; g.fillStyle = '#b9bec4'; for (var x = -w / 2 + 8; x < w / 2 - 6; x += 16) { g.fillRect(x, h / 2 - 7, 6, 9); g.fillRect(x, -h / 2 - 1, 6, 5); } rr(-w / 2, -h / 2 + 1, w, h - 6, 3); g.fillStyle = '#26282c'; g.fill(); line('#000', 1.8); g.beginPath(); g.arc(-w / 2, -2, 6, -1.57, 1.57); g.fillStyle = '#4a4d53'; g.fill(); g.fillStyle = '#dfe3e6'; g.font = '700 14px ' + MONO; g.textAlign = 'center'; g.fillText(s.t, 0, 3); },
+  resistor: function (s) { var w = s.w, h = s.h; g.fillStyle = '#aab0b5'; g.fillRect(-w / 2 - 12, -2, w + 24, 4); rr(-w / 2, -h / 2, w, h, 9); g.fillStyle = s.alt ? '#86bfe0' : '#e2c08c'; g.fill(); line('#5d4422', 2); (s.alt ? ['#7a3b10', '#111', '#111', '#c9a13b'] : ['#d12a2a', '#d12a2a', '#7a3b10', '#c9a13b']).forEach(function (c, i) { g.fillStyle = c; g.fillRect(-w / 2 + 20 + i * 20 + (i > 2 ? 10 : 0), -h / 2 + 1, 8, h - 2); }); },
+  ceramic: function (s) { g.fillStyle = '#aab0b5'; g.fillRect(-13, s.r - 4, 3, 34); g.fillRect(10, s.r - 4, 3, 34); ball(s.r, '#e58a2b', '#8a4a0a'); label(s.t, 15, '#5b2c00'); },
+  breadboard: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 3); g.fillStyle = '#f4f2ea'; g.fill(); line('#8d8a80', 2); g.fillStyle = '#e24a4a'; g.fillRect(-s.w / 2 + 5, -s.h / 2 + 4, s.w - 10, 1.6); g.fillStyle = '#4a72e2'; g.fillRect(-s.w / 2 + 5, s.h / 2 - 6, s.w - 10, 1.6); g.fillStyle = '#555'; for (var x = -s.w / 2 + 10; x < s.w / 2 - 6; x += 9) for (var y = -11; y < 14; y += 7) g.fillRect(x, y, 3, 3); },
+  led: function (s) { var on = Math.sin(tick * 4) > -.3; if (on) { g.beginPath(); g.arc(0, -8, 38, 0, 7); g.fillStyle = 'rgba(255,70,70,.16)'; g.fill(); } rr(-s.w / 2, -s.h / 2, s.w, s.h, [15, 15, 3, 3]); g.fillStyle = on ? s.c1 : '#a33'; g.fill(); line('#7a1010', 2); g.fillStyle = 'rgba(255,255,255,.55)'; rr(-9, -15, 5, 22, 3); g.fill(); g.fillStyle = '#7a1010'; g.fillRect(-s.w / 2, s.h / 2 - 7, s.w, 7); },
+  sink: function (s) { g.fillStyle = '#8b949c'; g.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); g.fillStyle = '#6b737a'; for (var y = -s.h / 2 + 8; y < s.h / 2 - 4; y += 14) g.fillRect(-s.w / 2, y, s.w, 5); g.strokeStyle = '#30363b'; g.lineWidth = 2; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); },
+  fin: function (s) { g.fillStyle = '#aab3ba'; g.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); g.strokeStyle = '#30363b'; g.lineWidth = 1.8; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); },
+  coil: function (s) { ball(s.r, '#3d4147', '#15171a'); g.strokeStyle = '#d9772b'; g.lineWidth = 5; for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8; g.beginPath(); g.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); g.lineTo(Math.cos(a + .1) * (s.r - 2), Math.sin(a + .1) * (s.r - 2)); g.stroke(); } g.beginPath(); g.arc(0, 0, 16, 0, 7); g.fillStyle = '#fff'; g.fill(); line('#15171a', 2); },
+  fet: function (s) { g.fillStyle = '#aab0b5'; [-20, -2, 16].forEach(function (x) { g.fillRect(x, s.h / 2, 5, 26); }); g.fillStyle = '#b7bdc2'; g.fillRect(-s.w / 2, -s.h / 2, s.w, 18); g.fillStyle = '#26282c'; g.fillRect(-s.w / 2, -s.h / 2 + 16, s.w, s.h - 16); g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); g.beginPath(); g.arc(0, -s.h / 2 + 8, 5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.save(); g.translate(0, 9); label(s.t, 13, '#ddd'); g.restore(); },
+  elco: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 6); g.fillStyle = '#23407e'; g.fill(); line('#0d1c3e', 2); g.fillStyle = '#c6d2ec'; g.fillRect(s.w / 2 - 12, -s.h / 2 + 8, 8, s.h - 12); g.fillStyle = '#aeb6bd'; rr(-s.w / 2 + 1, -s.h / 2 + 1, s.w - 2, 7, 4); g.fill(); g.save(); g.rotate(-1.57); label(s.t, 13, '#fff', -4); g.restore(); },
+  coin: function (s) { ball(s.r, '#c3c9ce', '#5d646a'); g.beginPath(); g.arc(0, 0, s.r - 7, 0, 7); line('#8f969c', 1.6); label('+', 24, '#5d646a', -8); g.save(); g.translate(0, 14); label(s.t, 12, '#5d646a'); g.restore(); },
+  knob: function (s) { ball(s.r, '#2c2f36', '#000'); for (var i = 0; i < 20; i++) { var a = i * Math.PI / 10; g.strokeStyle = '#4a4f59'; g.lineWidth = 2; g.beginPath(); g.moveTo(Math.cos(a) * (s.r - 8), Math.sin(a) * (s.r - 8)); g.lineTo(Math.cos(a) * (s.r - 2), Math.sin(a) * (s.r - 2)); g.stroke(); } g.strokeStyle = '#ff8c1a'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(18, -18); g.stroke(); },
+  spine2: function (s) { g.fillStyle = '#c0392b'; g.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); g.strokeStyle = '#641b13'; g.lineWidth = 2; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); g.save(); g.rotate(-1.57); label('RELAY 5V', 14, '#fff', 0); g.restore(); },
+  arm: function (s) { g.fillStyle = '#d8793a'; g.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); g.strokeStyle = '#7a3a10'; g.lineWidth = 2; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); g.beginPath(); g.arc(-s.w / 2 + 10, 0, 4, 0, 7); g.fillStyle = '#ffe9a8'; g.fill(); },
+  speaker: function (s) { ball(s.r, '#3a3d42', '#111'); var q = 1 + Math.sin(tick * 9) * .03; [[.8, '#1d1f22'], [.6, '#4b4f56'], [.28, '#1d1f22']].forEach(function (a) { g.beginPath(); g.arc(0, 0, s.r * a[0] * q, 0, 7); g.fillStyle = a[1]; g.fill(); }); },
+  seg: function (s) { g.fillStyle = '#17181b'; g.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h); label('' + Math.min(9999, Math.max(0, Math.round(-P.y))), 34, '#ff3b30', 11); },
+  rod: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 5); g.fillStyle = '#d5a72c'; g.fill(); line('#6f5410', 1.8); },
+  goal: function (s) { rr(-s.w / 2, -s.h / 2, s.w, s.h, 5); g.fillStyle = '#d9dde0'; g.fill(); line('#454b50', 2); label('POWER', 15, '#454b50', 5); g.fillStyle = Math.sin(tick * 6) > 0 ? '#1fd65f' : '#0c7a34'; g.beginPath(); g.arc(-46, 0, 5, 0, 7); g.arc(46, 0, 5, 0, 7); g.fill(); }
+};
+DRAW.pcbs = DRAW.pcb;
+function ball(r, c, e) { g.beginPath(); g.arc(0, 0, r - 1, 0, 7); g.fillStyle = c; g.fill(); line(e, 2.4); g.beginPath(); g.arc(0, 0, r * .74, -2.5, -1.6); line('rgba(255,255,255,.5)', 4); }
+function label(t, s, c, dy) { g.font = '700 ' + s + 'px ' + MONO; g.textAlign = 'center'; g.fillStyle = c; g.fillText(t, 0, dy === undefined ? s * .35 : dy + s * .35 - (dy > 4 ? s * .35 : 0)); }
+
+function robot() {
+  var x = P.x, y = P.y, hx = P.hx, hy = P.hy, l = Math.hypot(hx, hy) || 1, ux = hx / l, uy = hy / l, lean = Math.max(-6, Math.min(6, ux * 5)), f = hx < 0 ? -1 : 1;
+  g.save(); g.translate(x, y);
+  // body, head
+  g.fillStyle = '#f39a2d'; rr(-8 + lean * .3, -21, 16, 18, 5); g.fill(); line('#6d3a05', 1.7); g.fillStyle = '#fff4e2'; rr(-5 + lean * .3, -17, 10, 11, 3); g.fill();
+  g.save(); g.translate(lean, -31); g.strokeStyle = '#6d3a05'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-6, -8); g.lineTo(-9, -16); g.moveTo(6, -8); g.lineTo(9, -16); g.stroke(); g.fillStyle = Math.sin(tick * 5) > 0 ? '#ff4b3a' : '#ffd23a'; g.beginPath(); g.arc(-9, -16.5, 2.4, 0, 7); g.arc(9, -16.5, 2.4, 0, 7); g.fill();
+  rr(-13, -10, 26, 20, 7); g.fillStyle = '#f39a2d'; g.fill(); line('#6d3a05', 1.8); rr(-9.5, -6.5, 19, 12.5, 4); g.fillStyle = '#17323a'; g.fill();
+  var bl = tick % 3.4 > 3.25, scared = P.vy > 330; g.fillStyle = '#6ff3e0'; [-4.5, 4.5].forEach(function (e) { if (bl) g.fillRect(e - 2.2 + ux * 1.6, -1, 4.4, 1.2); else { g.beginPath(); g.arc(e + ux * 1.8, -1.5 + uy * 1.4, scared ? 3.1 : 2.2, 0, 7); g.fill(); } }); if (scared) { g.beginPath(); g.ellipse(0, 4, 2.4, 1.6, 0, 0, 7); g.fill(); } g.restore();
+  // pot
+  g.beginPath(); g.moveTo(-12.5, -6); g.lineTo(12.5, -6); g.lineTo(9, 13); g.lineTo(-9, 13); g.closePath(); g.fillStyle = '#c0601f'; g.fill(); line('#5f2a08', 1.7); rr(-14.5, -9, 29, 6, 1.5); g.fillStyle = '#d6732c'; g.fill(); line('#5f2a08', 1.7);
+  // hammer: hands slide along the handle
+  g.translate(0, HUB); var back = Math.max(0, 62 - l), sx = -ux * back, sy = -uy * back; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx + ux * Math.max(0, l - 92), sy + uy * Math.max(0, l - 92)); g.lineTo(hx, hy); line('#5d5200', 5.4); g.beginPath(); g.moveTo(sx + ux * Math.max(0, l - 92), sy + uy * Math.max(0, l - 92)); g.lineTo(hx, hy); line('#f5e629', 3);
+  g.save(); g.translate(hx, hy); g.rotate(Math.atan2(hy, hx) + 1.57); g.beginPath(); g.moveTo(-7 * f, -5); g.lineTo(5 * f, -5); g.lineTo(9 * f, 1); g.lineTo(8 * f, 4); g.lineTo(-7 * f, 4); g.closePath(); g.fillStyle = '#b8bcbf'; g.fill(); line('#33373a', 1.6); g.restore();
+  var a = Math.min(l * .5, 34), b = Math.min(l * .3, 20); [[-7, a], [7, b]].forEach(function (q) { g.beginPath(); g.moveTo(q[0] + lean * .3, 0); g.quadraticCurveTo(q[0] * .8 + ux * q[1] * .4, uy * q[1] * .4 + 5, ux * q[1], uy * q[1]); line('#6d3a05', 6); g.beginPath(); g.moveTo(q[0] + lean * .3, 0); g.quadraticCurveTo(q[0] * .8 + ux * q[1] * .4, uy * q[1] * .4 + 5, ux * q[1], uy * q[1]); line('#f39a2d', 3.6); g.beginPath(); g.arc(ux * q[1], uy * q[1], 3.8, 0, 7); g.fillStyle = '#fff4e2'; g.fill(); line('#6d3a05', 1.3); });
+  g.lineCap = 'butt'; g.restore();
+}
+function note(x, y) { g.strokeStyle = '#c99b37'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 60, y + 128); g.lineTo(x + 60, 0); g.stroke(); g.fillStyle = '#fcf6a4'; g.fillRect(x, y, 122, 128); g.fillStyle = '#dcd584'; g.fillRect(x, y, 122, 24); g.strokeStyle = '#b8a94a'; g.lineWidth = 1.2; g.strokeRect(x, y, 122, 128); g.fillStyle = '#555'; g.beginPath(); g.moveTo(x + 9, y + 10); g.lineTo(x + 17, y + 10); g.lineTo(x + 13, y + 15); g.fill(); g.font = '700 14px sans-serif'; g.textAlign = 'center'; g.fillText('\u2715', x + 110, y + 17); g.font = '14px Arial,sans-serif'; g.textAlign = 'left'; ['Getting Over It', 'Code & Circuits', 'Edition'].forEach(function (s, i) { g.fillText(s, x + 11, y + 52 + i * 29); }); }
+function sea(l, r, b) { var w = function (o, h, c) { g.beginPath(); g.moveTo(l, b); for (var x = l; x <= r + 6; x += 6) g.lineTo(x, o + Math.sin(x * .018 + tick * 1.1 + h) * 4 + Math.sin(x * .041 - tick * .8 + h) * 2); g.lineTo(r, b); g.closePath(); g.fillStyle = c; g.fill(); }; w(25, 0, 'rgba(70,170,240,.55)'); w(29, 1.4, 'rgba(8,76,110,.82)'); }
+function timer(t) { t = Math.floor(t); return Math.floor(t / 60) + "'" + String(t % 60).padStart(2, '0'); }
+function big(s, x, y, z, al) { g.font = '900 ' + z + 'px "Trebuchet MS",sans-serif'; g.textAlign = al || 'right'; g.lineJoin = 'round'; g.strokeStyle = '#12e0c8'; g.lineWidth = 6; g.strokeText(s, x, y); g.fillStyle = '#fff'; g.fillText(s, x, y); }
+function draw() {
+  var r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1), W = Math.max(480, Math.round(r.width * d)), H = Math.round(W * .75); if (cv.width !== W) { cv.width = W; cv.height = H; }
+  var k = W / 480; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = '#fdfdfd'; g.fillRect(0, 0, 480, 360);
+  if (mode === 'menu') { titleArt(); return; }
+  var L = cam.x - 200, T = cam.y - 150, R = cam.x + 200, B = cam.y + 150; g.save(); g.scale(Z, Z); g.translate(-L, -T);
+  g.fillStyle = '#d8dce2'; for (var x = Math.floor(L / 22) * 22; x < R; x += 22) for (var y = Math.floor(T / 22) * 22; y < B; y += 22) g.fillRect(x, y, 1.6, 1.6);
+  if (L < 640 && T < 0) note(505, -205);
+  SHAPES.forEach(function (s) { if (s.x + s.rad < L - 40 || s.x - s.rad > R + 40 || s.y + s.rad < T - 40 || s.y - s.rad > B + 40) return; g.save(); g.translate(s.x, s.y); g.rotate(s.a); DRAW[s.k](s); g.restore(); });
+  robot(); sparks.forEach(function (s) { g.globalAlpha = 1 - s.t / .35; g.fillStyle = '#ffc93a'; g.fillRect(s.x - 1.2, s.y - 1.2, 2.4, 2.4); }); g.globalAlpha = 1;
+  if (B > 5) sea(L, R, B + 5); g.restore();
+  if (mode === 'play') { g.beginPath(); g.arc(m.x, m.y, 11, 0, 7); g.fillStyle = P.grip ? 'rgba(255,120,90,.45)' : 'rgba(250,238,120,.5)'; g.fill(); }
+  big(timer(time), 471, 30, 26);
+  if (cap && capT > 0) { g.globalAlpha = Math.min(1, capT); g.font = '600 13.5px "Trebuchet MS",sans-serif'; g.textAlign = 'center'; var ws = cap.split(' '), ls = [''], i; for (i = 0; i < ws.length; i++) { if (g.measureText(ls[ls.length - 1] + ws[i]).width > 400) ls.push(''); ls[ls.length - 1] += ws[i] + ' '; } ls.forEach(function (s, j) { var yy = 344 - (ls.length - 1 - j) * 18; g.strokeStyle = 'rgba(20,25,40,.9)'; g.lineWidth = 4; g.strokeText(s, 240, yy); g.fillStyle = '#fff'; g.fillText(s, 240, yy); }); g.globalAlpha = 1; }
+  if (wonT) { g.fillStyle = 'rgba(255,255,255,' + Math.min(.85, wonT * .4) + ')'; g.fillRect(0, 0, 480, 360); big('You got over it!', 240, 130, 40, 'center'); g.fillStyle = '#575e66'; g.textAlign = 'center'; g.font = '700 20px "Trebuchet MS",sans-serif'; g.fillText('Time ' + timer(time) + '     Best ' + timer(save.best) + '     Big falls ' + save.falls, 240, 180); g.font = '600 15px "Trebuchet MS",sans-serif'; g.fillText('The machine is switched on. Press Esc for the menu.', 240, 212); }
+}
+function titleArt() {
+  g.fillStyle = '#e3e6ea'; for (var x = 8; x < 480; x += 26) for (var y = 8; y < 360; y += 26) g.fillRect(x, y, 1.6, 1.6);
+  g.save(); g.translate(92, 180); g.rotate(-Math.PI / 2 + Math.sin(tick * .7) * .008); rr(-160, -52, 320, 104, 12); g.fillStyle = '#25243a'; g.fill(); line('#f5c211', 5); g.save(); rr(-160, -52, 320, 104, 12); g.clip(); g.fillStyle = '#f5c211'; g.fillRect(-160, -52, 44, 104); g.fillStyle = '#25243a'; g.font = '700 22px ' + MONO; g.textAlign = 'center'; ['1', '2', '3'].forEach(function (n, i) { g.fillText(n, -138, -20 + i * 30); }); g.restore(); tokens('while (stuck) {', -104, -20, 21); tokens('  climb();', -104, 10, 21); tokens('}  // forever', -104, 40, 21); g.restore();
+  g.fillStyle = '#f7ea6a'; g.strokeStyle = '#857a10'; g.lineWidth = 2; g.fillRect(180, 74, 20, 300); g.strokeRect(180, 74, 20, 300); g.beginPath(); g.moveTo(158, 34); g.lineTo(212, 34); g.lineTo(240, 62); g.lineTo(238, 78); g.lineTo(158, 78); g.closePath(); g.fillStyle = '#d5d8da'; g.fill(); line('#55595c', 4);
+  if (save.best) { big(timer(save.best), 471, 32, 24); g.fillStyle = '#0ea893'; g.font = '700 12px "Trebuchet MS",sans-serif'; g.textAlign = 'right'; g.fillText('Your Record', 471, 50); }
+}
+/* loop */
+var last = 0, acc = 0;
+function step() {
+  if (mode !== 'play') return; if (wonT) { wonT += 1 / 60; }
+  var wx = cam.x + (m.x - 240) / Z, wy = cam.y + (m.y - 180) / Z; P.step(wx - P.x, wy - (P.y + HUB)); if (!wonT) time += 1 / 60;
+  P.ev.forEach(function (e) { if (e === 'clank') { clank(); for (var i = 0; i < 4; i++) sparks.push({ x: P.x + P.hx, y: P.y + HUB + P.hy, vx: (Math.random() - .5) * 140, vy: -Math.random() * 110, t: 0 }); } else tone(95, .16, 'sine', 45, .22); }); P.ev.length = 0;
+  sparks = sparks.filter(function (s) { s.t += 1 / 60; s.x += s.vx / 60; s.y += s.vy / 60; s.vy += 6; return s.t < .35; });
+  cam.x += (P.x - cam.x) * .11; cam.y += (P.y - 22 - cam.y) * .11; capT -= 1 / 60;
+  var still = Math.hypot(P.vx, P.vy) < 40; peak = Math.min(peak, P.y);
+  if (still && P.y - peak > 170) { save.falls++; peak = P.y; speak(FALL[Math.floor(Math.random() * FALL.length)]); }
+  if (still && told < STORY.length && P.y < STORY[told][0]) { while (told < STORY.length && P.y < STORY[told][0]) told++; speak(STORY[told - 1][1]); }
+  if (P.won && !wonT) { wonT = .01; if (!save.best || time < save.best) save.best = time; save.pos = null; save.time = 0; store(); [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, .4, 'triangle', 0, .1); }, i * 150); }); speak("Power restored. You got over it."); }
+}
+function frame(t) { var dt = Math.min(.1, (t - last) / 1000 || 0); last = t; tick += dt; acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; step(); } draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
